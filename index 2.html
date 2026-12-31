@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>だーれだ？クイズ</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1a05;--c:#1565d8;--y:#ffd93b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--y);color:var(--ink);font:700 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+main{min-height:100%;background:var(--c);padding:16px 16px 24px}
+.in{max-width:560px;margin:auto;display:grid;gap:14px}
+h1,h2{font-weight:900;line-height:1.1;text-align:center}
+.big{height:56px;border-radius:28px;background:var(--y);font-weight:900;font-size:19px;box-shadow:0 5px 0 #0003}
+.big:active,#opts button:active{transform:translateY(4px);box-shadow:none}
+.run{min-height:44px;padding:0 18px;border-radius:22px;background:#ffffff2e;color:#fff;font-size:15px}
+.pic{position:relative;height:clamp(170px,32vh,340px);border-radius:28px;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 55%,#fff 0 12deg,#ffe98a 12deg 24deg)}
+.pic img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pic img.dark{filter:brightness(0)}
+.pic img.dot{image-rendering:pixelated}
+.pic small{position:absolute;right:14px;bottom:8px;font-size:14px;opacity:.75}
+.pic em{position:absolute;left:12px;top:10px;padding:2px 14px;border-radius:16px;background:var(--ink);color:var(--y);font-style:normal}
+.card{background:#fff;border-radius:28px;padding:18px;text-align:center;display:grid;gap:4px}
+.name{font-weight:900;font-size:clamp(26px,8vw,40px);line-height:1.2;overflow-wrap:anywhere}
+#home{background:var(--y);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+#home h1{font-size:clamp(40px,12vw,52px)}
+#home p{text-align:center;margin-top:10px}
+#balls{--d:min(26vw,160px);width:calc(var(--d)*3.62);display:flex;flex-wrap:wrap;gap:0 calc(var(--d)*.06)}
+#balls button{width:var(--d);height:var(--d);padding:0;border-radius:50%;background:var(--c);color:#fff;font-weight:900;font-size:calc(var(--d)*.175);white-space:nowrap;box-shadow:inset 0 calc(var(--d)*-.07) 0 #0003,inset 0 0 0 calc(var(--d)*.045) #ffffff59,0 6px 0 #2b1a0533}
+#balls button:nth-child(4){margin-left:calc(var(--d)*.5)}
+#balls button:nth-child(n+4){margin-top:calc(var(--d)*-.06)}
+#balls button:active{transform:translateY(5px) scale(.96)}
+#msg{min-height:1.5em;font-size:14px;text-align:center}
+#set h2{color:#fff;font-size:34px}
+#set>.in>p{color:#fff;text-align:center}
+fieldset{border:0;margin:0;padding:14px;border-radius:24px;background:#fff}
+legend{float:left;width:100%;font-weight:900;margin-bottom:8px;padding:0}
+.seg{clear:both;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.seg label{position:relative;display:grid}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:grid;place-items:center;min-height:48px;border-radius:18px;background:#efe9dc;text-align:center;font-size:15px;line-height:1.2;padding:4px}
+.seg input:checked+span{background:var(--c);color:#fff}
+.seg input:focus-visible+span{outline:4px solid var(--ink)}
+.note{font-size:14px;margin-top:8px;color:#5d5044;font-weight:700}
+.bar{display:flex;justify-content:space-between;color:#fff}
+#q{color:#fff;font-size:clamp(32px,9vw,46px)}
+form{display:flex;gap:8px}
+#ans{flex:1;height:54px;padding:0 18px;border:0;border-radius:27px;background:#fff;font-size:18px}
+#ans::placeholder{color:#75675a}
+form button{height:54px;padding:0 20px;border-radius:27px;background:var(--y);font-weight:900}
+#opts,#hints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#opts button{min-height:62px;padding:6px 8px;border-radius:22px;background:#fff;font-size:16px;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 5px 0 #0003}
+#opts button:disabled{opacity:.3}
+#hints button{min-height:48px;border-radius:20px;background:#ffffff2e;color:#fff;box-shadow:inset 0 0 0 2px #ffffff80;font-size:15px}
+#hints button:disabled{opacity:.45}
+#tip{color:#fff;text-align:center}
+.right{justify-self:end}
+#ok{font-weight:900;font-size:36px;line-height:1.2}
+#miss{font-size:15px}
+#win{background:#ffd93b!important;position:relative;overflow:hidden}
+#win .in{position:relative;z-index:1;text-align:center}
+#win h2{font-size:clamp(27px,7.8vw,44px);line-height:1.25;margin-top:12px}
+#win .pic{height:clamp(220px,42vh,400px);box-shadow:0 0 0 6px #fff}
+#win .name{font-size:clamp(30px,9vw,46px)}
+#wtotal span{display:inline-block}
+#cg{font:400 clamp(34px,10vw,54px)/1.5 Pacifico,"Snell Roundhand",cursive;color:#c4122c}
+#win .run{background:var(--ink)}
+#fly i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 5s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){#fly{display:none}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div><h1>だーれだ？</h1><p>むずかしさをえらんでね</p></div>
+  <div id="balls"></div>
+  <div id="msg" role="status">よみこみ中…</div>
+</main>
+
+<main id="set" hidden><div class="in">
+  <h2 id="lv"></h2><p id="desc"></p>
+  <fieldset id="f-form"><legend>姿違い</legend><div class="seg" id="s-form"></div></fieldset>
+  <fieldset><legend>ヒント</legend><div class="seg" id="s-hint"></div><p class="note" id="n-hint"></p></fieldset>
+  <fieldset id="f-judge"><legend>判定</legend><div class="seg" id="s-judge"></div><p class="note" id="n-judge"></p></fieldset>
+  <fieldset><legend>残機</legend><div class="seg" id="s-life"></div></fieldset>
+  <button class="big" id="go">たたかう</button>
+  <button class="run right" id="back">もどる</button>
+</div></main>
+
+<main id="quiz" hidden><div class="in">
+  <div class="bar"><span id="lives"></span><span id="found"></span></div>
+  <h2 id="q">だーれだ？</h2>
+  <div class="pic" id="pic"></div>
+  <form id="f"><input id="ans" aria-label="なまえ" placeholder="なまえを書いてね" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button>こたえる</button></form>
+  <p id="tip" role="status" hidden></p>
+  <div id="opts"></div>
+  <div id="hints"><button id="h2"></button><button id="hn"></button></div>
+  <button class="run right" id="run1">逃げる</button>
+</div></main>
+
+<main id="res" hidden><div class="in">
+  <div class="card"><div id="ok" role="status"></div><div class="name" id="rname"></div><small id="combo"></small></div>
+  <div class="pic" id="rpic"></div>
+  <button class="big" id="cont"></button>
+  <button class="run right" id="run2">逃げる</button>
+</div></main>
+
+<main id="end" hidden><div class="in">
+  <h2 id="total" style="color:#fff;font-size:clamp(30px,9vw,44px)"></h2>
+  <div class="pic" id="epic"></div>
+  <div class="card"><div id="elab"></div><div class="name" id="ename"></div><div id="miss"></div></div>
+  <button class="run right" id="run3">逃げる</button>
+</div></main>
+
+<main id="win" hidden><div id="fly" aria-hidden="true"></div><div class="in">
+  <h2 id="wtotal"></h2>
+  <div class="pic" id="wpic"></div>
+  <div>最後のポケモンは<div class="name" id="wname"></div></div>
+  <div id="cg" lang="en">Congratulations</div>
+  <button class="run right" id="run4">逃げる</button>
+</div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('dareda:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('dareda:'+k,JSON.stringify(v))}catch{}}};
+
+/* ===== 設定 ===== */
+const SHINY=1/100, HINTS=10;
+// dark:黒塗り write:書き込み form:姿違い(null=えらべる) fake:4択に1個ポケモン以外
+const LEVELS=[
+ {n:'かんたん',c:'#12803c',dark:0,write:0,form:null,fake:1,d:'イラストを見て4択。1個はポケモンじゃないよ'},
+ {n:'まぁまぁ',c:'#1565d8',dark:0,write:1,form:0,d:'イラストを見て書き込み。姿違いなし'},
+ {n:'むずい',c:'#c24a00',dark:0,write:1,form:1,d:'イラストを見て書き込み。姿違いも全部'},
+ {n:'やばい',c:'#cc1f33',dark:1,write:0,form:null,d:'黒塗りで4択'},
+ {n:'えぐい',c:'#a3146e',dark:1,write:1,form:0,d:'黒塗りで書き込み。姿違いなし'},
+ {n:'ありえない',c:'#4b1d7a',dark:1,write:1,form:1,d:'黒塗りで書き込み。姿違いも全部'}];
+const JUDGE=[['あますぎ','ひらがな・カタカナ・記号はなんでもOK。姿は書かなくていい'],['ふつうすぎ','名前が合っていて、姿がだいたい当たっていればOK'],['からすぎ','一言一句、（）の中まで同じならOK']];
+const HINT=[['ほしい','「2択」と「文字数」が10回ずつ使える'],['さりげなく','姿の名前までいるときだけ、画像のすみに「有」が出る'],['いらない','ヒントなし']];
+// ポケモンじゃない名前(4択にまざる)
+const FAKE='カメレオン ライオン フラミンゴ ペンギン カピバラ アルマジロ ハリネズミ カンガルー コアラ ゴリラ チンパンジー オランウータン マンモス トリケラトプス ティラノサウルス ステゴサウルス プテラノドン アンモナイト サーベルタイガー ドラゴン ユニコーン グリフォン ペガサス フェニックス ケルベロス ミノタウロス メデューサ ゴーレム ガーゴイル スフィンクス バジリスク ヒュドラ クラーケン リヴァイアサン ゴブリン スライム サイクロプス ケンタウロス マンティコア キメラ コカトリス ドワーフ ヴァンパイア フランケン オオカミ キツネ タヌキ アライグマ レッサーパンダ シロクマ ヒグマ イノシシ シマウマ キリン サイ カバ ラクダ アルパカ ヒツジ ヤギ ウサギ リス モモンガ ムササビ ビーバー カワウソ ラッコ アザラシ オットセイ セイウチ イルカ シャチ マッコウクジラ ジンベエザメ シュモクザメ マンボウ エイ タツノオトシゴ チョウチンアンコウ ウツボ フグ カクレクマノミ クラゲ ヒトデ ウミウシ イソギンチャク ヤドカリ タカアシガニ ダイオウイカ メンダコ オウムガイ カブトガニ カブトムシ クワガタ カマキリ バッタ コオロギ トンボ アゲハチョウ テントウムシ ダンゴムシ カタツムリ サソリ タランチュラ ムカデ スズメバチ ホタル カエル イモリ ヤモリ トカゲ イグアナ コモドドラゴン ワニ ニシキヘビ コブラ ゾウガメ スッポン フクロウ ミミズク タカ ワシ ハヤブサ コンドル カラス スズメ ツバメ ペリカン ハシビロコウ クジャク ダチョウ オウム インコ キツツキ ハチドリ ニワトリ シチメンチョウ マシュマロ チョコレート ビスケット プリン マカロン ドーナツ パンケーキ ワッフル エクレア モンブラン ティラミス クロワッサン マドレーヌ カステラ キャラメル ソフトクリーム ハンバーグ スパゲッティ グラタン リゾット ピロシキ ボルシチ サンドイッチ ブロッコリー アスパラガス カリフラワー ズッキーニ パイナップル マンゴー ドリアン ココナッツ ブルーベリー ラズベリー ザクロ アボカド ヒマワリ タンポポ チューリップ サボテン ラフレシア ウツボカズラ ハエトリグサ ダイヤモンド エメラルド サファイア アメジスト トルマリン ガーネット オパール プラチナ マグネット サイクロン トルネード ハリケーン ブリザード オーロラ メテオ コメット プラネット ギャラクシー ロケット サテライト ヘリコプター ショベルカー ブルドーザー トラクター サイレン ランタン シャンデリア キャンドル バルーン ブーメラン スケートボード トランポリン メリーゴーランド ジェットコースター タンバリン カスタネット シンバル トランペット バイオリン ハーモニカ アコーディオン マラカス マリオネット ピエロ ニンジャ サムライ パイレーツ ナイト ウィザード'.split(' ');
+
+/* ===== データ(PokéAPIの公開データ) ===== */
+const CSV='https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
+const IMG='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+// 見た目が同じ、または重複するものは出さない
+const SKIP=/totem|own-tempo|battle-bond|power-construct|^pikachu-(?!gmax)|^zarude-|spiky-eared|starter|-meteor$|arceus-unknown|^mothim-|^scatterbug-|^spewpa-|antique|artisan|masterpiece/;
+// 日本語名が足りない・区別できないものの補い
+const NAME={10161:'ファンシーなもよう',10162:'ボールのもよう',10163:'えいえんのはな',10336:'ガラルのすがた',10337:'ガラルのすがた・ダルマモード',10419:'パルデアのすがた・コンバットしゅ',10420:'パルデアのすがた・ブレイズしゅ',10421:'パルデアのすがた・ウォーターしゅ'};
+const CREAM={'vanilla-cream':'ミルキィバニラ','ruby-cream':'ミルキィルビー','matcha-cream':'ミルキィまっちゃ','mint-cream':'ミルキィミント','lemon-cream':'ミルキィレモン','salted-cream':'ミルキィソルト','ruby-swirl':'ルビーミックス','caramel-swirl':'キャラメルミックス','rainbow-swirl':'トリプルミックス'};
+const SWEET={strawberry:'いちご',berry:'ベリー',love:'ハート',star:'スター',clover:'よつば',flower:'おはな',ribbon:'リボン'};
+const nf=s=>s.normalize('NFKC');
+
+function rows(t){ // かんたんなCSV読み取り("..."にも対応)
+  return t.trim().split(/\r?\n/).slice(1).map(l=>l.includes('"')?[...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m=>m[1].replace(/^"|"$/g,'').replace(/""/g,'"')):l.split(','));
+}
+// 黒塗りだと見分けられない「色だけの違い」は、代表の1つにまとめる
+function rep(e){
+  if(e.base)return '';
+  const f=e.f;
+  if([493,649,773,666,671,550,585,716,931].includes(e.s))return '';
+  if(e.s===669||(e.s===670&&!/eternal|mega/.test(f)))return '';
+  if(e.s===801&&/original/.test(f))return f.includes('mega')?'mega':'';
+  if(e.s===774)return 'red';
+  if(e.s===869&&/sweet$/.test(f)){const r='vanilla-cream-'+f.split('-').slice(2).join('-');return r==='vanilla-cream-strawberry-sweet'?'':r}
+  return f;
+}
+function build(sn,fo,fn,po){
+  const sp={},form={},spOf={};
+  for(const r of rows(sn))if(r[1]==='1'||(r[1]==='11'&&!sp[r[0]]))sp[r[0]]=r[2];
+  for(const r of rows(fn))if((r[1]==='1'||(r[1]==='11'&&!form[r[0]]))&&r[2])form[r[0]]=nf(r[2]);
+  for(const r of rows(po))spOf[r[0]]=+r[2];
+  const all=[];
+  for(const [id,ident,f,pid] of rows(fo)){
+    const s=spOf[pid],base=+id<10000; if(!sp[s]||(!base&&SKIP.test(ident)))continue;
+    let name=NAME[id]||form[id]||'';
+    const a=s===869&&f.match(/^(\w+-\w+)-(\w+)-sweet$/);
+    if(a)name=CREAM[a[1]]+'・'+SWEET[a[2]]+'アメざいく';
+    if(!base&&!name)continue; // 日本語名がないものは出題できない
+    // 画像ファイル名の候補
+    const keys=base?(f?[pid+'-'+f,pid]:[pid]):+pid<10000?[pid+'-'+f]:[pid];
+    all.push({id:+id,s,f:base?'':f,base,sp:sp[s],form:base&&!f?'':name,keys});
+  }
+  return all;
+}
+const show=(e,named)=>!named||!e.form?e.sp:e.form.includes(e.sp)?e.form:`${e.sp}（${e.form}）`;
+function pool(forms,dark){
+  if(!forms)return ALL.filter(e=>e.base).map(e=>({...e,name:e.sp,alts:[]}));
+  const by={};
+  for(const e of ALL){
+    const g=by[e.s]??=new Map(); const k=dark?rep(e):e.f, has=g.get(k);
+    if(has&&(e.base||e.f===k)){e.base?g.set(k,{...e,alts:[...has.alts,show(has,1)]}):g.set(k,{...e,alts:[...has.alts,show(has,1)]})}
+    else if(has)has.alts.push(show(e,1)); else g.set(k,{...e,alts:[]});
+  }
+  const out=[];
+  for(const g of Object.values(by)){
+    const seen=new Set();
+    for(const e of g.values()){
+      e.name=show(e,!e.base||g.size>1);
+      if(seen.has(e.name))continue; seen.add(e.name); out.push(e);
+    }
+  }
+  return out;
+}
+
+let ALL=[],ready=false;
+async function load(){
+  $('msg').textContent='よみこみ中…';
+  try{
+    const c=store.get('data3',null);
+    if(c&&Date.now()-c.t<30*864e5)ALL=c.a;
+    else{
+      const t=await Promise.all(['pokemon_species_names','pokemon_forms','pokemon_form_names','pokemon'].map(async f=>{const r=await fetch(CSV+f+'.csv');if(!r.ok)throw r.status;return r.text()}));
+      ALL=build(...t); if(ALL.length<1000)throw 'data';
+      store.set('data3',{t:Date.now(),a:ALL});
+    }
+    ready=true; $('msg').textContent=`${ALL.length}種類の姿が登場`;
+  }catch(e){
+    $('msg').innerHTML='データを読みこめませんでした。通信を確認してね<br><button class="big" style="background:#fff;padding:0 24px;margin-top:8px" id="again">もういちど読みこむ</button>';
+    $('again').onclick=load;
+  }
+}
+
+/* ===== 名前の判定 ===== */
+const norm=s=>nf(s).toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/ー|[^\p{L}\p{N}]/gu,'');
+const GEN=/のすがた|なすがた|すがた|ふぉるむ|たいぷ|もど|のもよう|もよう/g;
+function common(a,b){let m=0;for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++){let k=0;while(a[i+k]&&a[i+k]===b[j+k])k++;if(k>m)m=k}return m}
+function judge(v,e,mode){
+  const names=[e.name,...e.alts];
+  if(mode===2)return names.some(n=>nf(v).trim()===nf(n));
+  const n=norm(v),sp=norm(e.sp);
+  if(names.some(x=>norm(x)===n))return true;
+  if(!n.includes(sp))return false;
+  const cut=s=>{const t=s.replace(sp,'');return t.replace(GEN,'')||t}, rest=cut(n);
+  if(mode===0&&n===sp)return true;
+  if(!rest)return e.base;
+  return names.some(x=>{const k=cut(norm(x));return k&&common(rest,k)>=Math.min(2,k.length)});
+}
+
+/* ===== 似た名前 ===== */
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+function sim(a,b){a=norm(a);b=norm(b);let h=0,t=0;while(a[h]&&a[h]===b[h])h++;while(t<Math.min(a.length,b.length)&&a.at(-1-t)===b.at(-1-t))t++;return 1-lev(a,b)/Math.max(a.length,b.length,1)+.12*Math.min(3,h)+.12*Math.min(3,t)}
+const near=(name,list,n,wide)=>shuffle(list.map(x=>[sim(name,x)+Math.random()*.05,x]).sort((a,b)=>b[0]-a[0]).slice(0,wide)).slice(0,n).map(x=>x[1]);
+
+/* ===== 画像 ===== */
+const img=u=>new Promise((ok,ng)=>{const i=new Image(),t=setTimeout(()=>ng(u),12000);i.onload=()=>{clearTimeout(t);ok(u)};i.onerror=()=>{clearTimeout(t);ng(u)};i.src=u});
+async function find(e,shiny){
+  const s=shiny?'shiny/':'';
+  for(const k of e.keys)for(const d of e.keys.length>1?['other/home/','other/official-artwork/','']:['other/official-artwork/','other/home/',''])
+    try{return await img(`${IMG}${d}${s}${k}.png`)}catch{}
+}
+const paint=(el,q,dark,tag='')=>el.innerHTML=`<img class="${dark?'dark':''} ${/other/.test(q.url)?'':'dot'}" draggable="false" alt="${dark?'黒塗りのポケモン':'ポケモンの画像'}" src="${esc(q.url)}">${tag}`;
+
+/* ===== ゲーム ===== */
+let L=0,opt,g;
+const go=id=>{for(const m of document.querySelectorAll('main')){m.hidden=m.id!==id;if(id!=='home')m.style.setProperty('--c',LEVELS[L].c)}scrollTo(0,0)};
+$('home').style.setProperty('--c','#ffd93b');
+$('balls').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" style="--c:${l.c}">${l.n}</button>`).join('');
+$('balls').onclick=e=>{const b=e.target.closest('button');if(!b||!ready)return;L=+b.dataset.i;setup()};
+
+function seg(id,items,cur){ // items:[値,文字]
+  if(!items.some(x=>x[0]===cur))cur=items[0][0];
+  $('s-'+id).innerHTML=items.map(([v,t])=>`<label><input type="radio" name="${id}" id="${id}${v}" value="${v}" ${v===cur?'checked':''}><span>${t}</span></label>`).join('');
+}
+const val=id=>+document.querySelector(`input[name=${id}]:checked`).value;
+function setup(){
+  const l=LEVELS[L],o=store.get('opt',{form:0,hint:0,judge:1,life:3});
+  $('lv').textContent=l.n;$('desc').textContent=l.d;
+  $('f-form').hidden=l.form!==null;$('f-judge').hidden=!l.write;
+  seg('form',[[1,'あり'],[0,'なし']],o.form);
+  seg('hint',HINT.map((h,i)=>[i,h[0]]).filter(h=>h[0]!==1||(l.write&&l.form)),o.hint);
+  seg('judge',JUDGE.map((j,i)=>[i,j[0]]),o.judge);
+  seg('life',[[1,'1'],[2,'2'],[3,'3']],o.life);
+  notes();go('set');
+}
+const notes=()=>{$('n-hint').textContent=HINT[val('hint')][1];$('n-judge').textContent=JUDGE[val('judge')][1]};
+$('set').onchange=notes;
+$('back').onclick=()=>go('home');
+$('go').onclick=()=>{
+  const l=LEVELS[L];
+  opt={form:val('form'),hint:val('hint'),judge:val('judge'),life:val('life')};store.set('opt',opt);
+  const forms=l.form??opt.form,key=`seen:${L}:${forms}`;
+  g={l,key,forms,pool:pool(forms,l.dark),seen:new Set(store.get(key,[])),todo:new Set(store.get(key+':todo',[])),bad:new Set(),life:opt.life,found:0,combo:0,h2:HINTS,hn:HINTS,miss:[],last:null,q:null,next:null};
+  ask();
+};
+// todo = 出たけれど、まだ正解していないもの。全部出しきったあとにもう一度出る
+const save=s=>{store.set(s.key,[...s.seen]);store.set(s.key+':todo',[...s.todo])};
+// 次の1匹。残っていなければ null
+async function prep(s){
+  for(;;){
+    const now=s.q?.e.id,ok=e=>!s.bad.has(e.id)&&e.id!==now;
+    let c=s.pool.filter(e=>!s.seen.has(e.id)&&ok(e));
+    if(!c.length)c=s.pool.filter(e=>s.todo.has(e.id)&&ok(e));
+    if(!c.length)return null;
+    const e=pick(c);let shiny=Math.random()<SHINY,url=shiny&&await find(e,1);
+    if(!url){shiny=false;url=await find(e,0)}
+    if(url)return{e,shiny,url};
+    await img(IMG+'25.png?'+Date.now()); // 通信できないだけなら、ここでエラーになる
+    s.bad.add(e.id);
+  }
+}
+async function ask(){
+  const s=g,l=s.l;go('quiz');
+  $('lives').textContent='残機 '+s.life;$('found').textContent=s.found+'匹';
+  $('pic').innerHTML='';$('q').textContent='さがし中…';
+  for(const i of['f','opts','hints','tip'])$(i).hidden=true;
+  let q;try{q=await(s.next||prep(s));if(!q){s.q=null;q=await prep(s)}}catch{
+    if(g!==s)return;s.next=null;$('q').textContent='画像を読みこめません';
+    $('opts').hidden=false;$('opts').innerHTML='<button data-retry="1">もういちど</button>';return}
+  if(g!==s)return;
+  if(!q)return s.last?win(s.last):finish();
+  s.next=null;s.q=q;s.busy=false;s.seen.add(q.e.id);s.todo.add(q.e.id);save(s);
+  s.next=prep(s);s.next.catch(()=>{});
+  $('q').textContent='だーれだ？';
+  paint($('pic'),q,l.dark,opt.hint===1&&l.write&&q.e.name!==q.e.sp?'<small>有</small>':'');
+  $('f').hidden=!l.write;$('ans').value='';$('opts').innerHTML='';$('opts').hidden=!!l.write;
+  if(!l.write){
+    const names=[...new Set(s.pool.map(e=>e.name))].filter(n=>n!==q.e.name&&!q.e.alts.includes(n));
+    const wrong=near(q.e.name,names,l.fake?2:3,7);
+    if(l.fake){const sp=new Set(ALL.map(e=>e.sp));wrong.push(...near(q.e.sp,FAKE.filter(f=>!sp.has(f)),1,4))}
+    options(shuffle([q.e.name,...wrong]));
+  }
+  $('hints').hidden=opt.hint!==0;s.used2=s.usedn=false;hints();
+}
+const options=a=>{$('opts').hidden=false;$('opts').innerHTML=a.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('')};
+function hints(){
+  $('h2').textContent=`2択にする（${g.h2}）`;$('hn').textContent=`文字数（${g.hn}）`;
+  $('h2').disabled=g.used2||!g.h2;$('hn').disabled=g.usedn||!g.hn;
+}
+$('h2').onclick=()=>{
+  const e=g.q.e;g.h2--;g.used2=true;hints();
+  if(g.l.write)options(shuffle([e.name,...near(e.name,g.pool.map(x=>x.name).filter(n=>n!==e.name&&!e.alts.includes(n)),1,5)]));
+  else shuffle([...$('opts').children].filter(b=>b.dataset.n!==e.name)).slice(0,2).forEach(b=>b.disabled=true);
+};
+$('hn').onclick=()=>{
+  const e=g.q.e,has=e.name!==e.sp;g.hn--;g.usedn=true;hints();
+  $('tip').hidden=false;$('tip').textContent=(e.name.includes('（')?e.sp:e.name).length+'文字'+(has?'　有':'');
+};
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.retry)return ask();
+  if(g.l.write){$('ans').value=b.dataset.n;return}
+  answer(b.dataset.n===g.q.e.name);
+};
+$('f').onsubmit=e=>{e.preventDefault();const v=$('ans').value.trim();if(v){$('ans').blur();answer(judge(v,g.q.e,opt.judge))}};
+const tag=q=>q.shiny?'<em>色違い！</em>':'';
+async function answer(ok){
+  const s=g,q=s.q;if(s.busy)return;s.busy=true;s.last=q;
+  if(ok){
+    s.found++;s.combo++;s.todo.delete(q.e.id);save(s);
+    // のこりわずかなら、本当に最後の1匹かを確かめてから画面を出す
+    if(!s.todo.size&&s.pool.filter(e=>!s.seen.has(e.id)&&!s.bad.has(e.id)).length<40){
+      const n=await s.next.catch(()=>1);if(g!==s)return;if(!n)return win(q);
+    }
+  }else{s.life--;s.combo=0;s.miss.push(q)}
+  $('ok').textContent=ok?'正解':'不正解';$('ok').style.color=ok?'#d3122a':'#1450d2';
+  $('rname').textContent=q.e.name;$('combo').textContent=ok?s.combo+'連続':'残機 '+s.life;
+  paint($('rpic'),q,0,tag(q));
+  $('cont').textContent=s.life?'続けてたたかう':'けっかを見る';$('run2').hidden=!s.life;
+  go('res');
+}
+function win(q){
+  $('wtotal').innerHTML=`<span>ポケモン${g.forms?'（姿違い含め）':''}</span><span>${g.seen.size}匹全制覇！</span>`;
+  g.seen.clear();g.todo.clear();save(g);g=null; // 次は最初から
+  paint($('wpic'),q,0,tag(q));$('wname').textContent=q.e.name;
+  $('fly').innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${LEVELS[i%6].c};animation-delay:-${(i*1.7)%5}s"></i>`).join('');
+  go('win');
+}
+function finish(){
+  const s=g,q=s.miss.at(-1)||s.last;
+  if(!q){g=null;return go('home')}
+  $('total').textContent=s.found+'匹見つけた！';
+  paint($('epic'),q,0,tag(q));
+  $('elab').textContent=s.miss.length?'分からなかったポケモン':'さいごに見つけたポケモン';
+  $('ename').textContent=q.e.name;
+  $('miss').textContent=s.miss.length>1?'ほかに '+s.miss.slice(0,-1).map(x=>x.e.name).join('、'):'';
+  g=null;go('end');
+}
+$('cont').onclick=()=>g.life?ask():finish();
+$('run1').onclick=()=>{if(g.q&&$('q').textContent==='だーれだ？')g.miss.push(g.q);finish()};
+$('run2').onclick=finish;
+$('run3').onclick=$('run4').onclick=()=>go('home');
+window.__t={judge,pool,build,rep,all:()=>ALL,state:()=>g};
+load();
+}
+</script>
+</body>
+</html>
