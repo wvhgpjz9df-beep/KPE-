@@ -490,8 +490,8 @@ function drawDex(){
   G=groups();const got=G.filter(g=>g[1].some(has)),all=G.flatMap(g=>g[1]);
   for(const i of[0,1])$('tab'+i).setAttribute('aria-pressed',i===shinyTab);
   $('cnt').innerHTML=`<span>${shinyTab?'色違い':'見つけた'} ${got.length} / ${G.length}匹　</span><span>姿 ${all.filter(has).length} / ${all.length}</span>`;
-  $('jump').innerHTML=['見つけた','1世代','2世代','3世代','4世代','5世代','6世代','7世代','8世代','9世代'].map((n,i)=>`<button data-g="${i}" aria-pressed="${i===gen}">${n}</button>`).join('');
-  const list=gen?G.filter(g=>g[0]>=GEN9[gen-1]&&g[0]<GEN9[gen]):got;
+  $('jump').innerHTML=['ぜんぶ','見つけた','1世代','2世代','3世代','4世代','5世代','6世代','7世代','8世代','9世代'].map((n,i)=>`<button data-g="${i}" aria-pressed="${i===gen}">${n}</button>`).join('');
+  const list=gen===0?G:gen===1?got:G.filter(g=>g[0]>=GEN9[gen-2]&&g[0]<GEN9[gen-1]);
   $('grid').innerHTML=list.map(([s,es])=>{
     const f=es.filter(has);
     return f.length?`<button class="cell" data-s="${s}"><small>${num(s)}</small>${pimg(pix(f[0]))}<span>${esc(es[0].sp)}</span>${es.length>1?`<small>${f.length} / ${es.length}</small>`:''}</button>`
